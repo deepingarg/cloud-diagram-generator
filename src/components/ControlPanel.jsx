@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import {
-  Sparkles, Settings, Copy, Download,
-  Wand2, RefreshCw, Eye, EyeOff, Info, X,
+  Sparkles, Copy, Download,
+  Wand2, RefreshCw, X,
   Layers, GitBranch,
 } from 'lucide-react'
 import { generateDiagram, improveDiagram } from '../services/gemini'
@@ -45,14 +45,7 @@ const EXAMPLE_PROMPTS = [
 const ENV_KEY = import.meta.env.VITE_GEMINI_KEY || ''
 
 export default function ControlPanel({ dsl, onDSLChange, onToast }) {
-  const [apiKey, setApiKey] = useState(() => {
-    const stored = localStorage.getItem('gemini-api-key')
-    if (stored) return stored
-    if (ENV_KEY) { localStorage.setItem('gemini-api-key', ENV_KEY) }
-    return ENV_KEY
-  })
-  const [showKey, setShowKey]           = useState(false)
-  const [showSettings, setShowSettings] = useState(false)
+  const apiKey = ENV_KEY
   const [prompt, setPrompt]             = useState('')
   const [improving, setImproving]       = useState('')
   const [isGenerating, setIsGenerating] = useState(false)
@@ -61,11 +54,7 @@ export default function ControlPanel({ dsl, onDSLChange, onToast }) {
   const [selectedArch, setSelectedArch] = useState(null)
   const [lastError, setLastError]       = useState(null)
 
-  const saveApiKey = (key) => {
-    setApiKey(key)
-    if (key.trim()) localStorage.setItem('gemini-api-key', key.trim())
-    else localStorage.removeItem('gemini-api-key')
-  }
+
 
   const handleGenerate = async () => {
     if (!prompt.trim()) { setLastError('Please type a description first.'); return }
@@ -120,9 +109,7 @@ export default function ControlPanel({ dsl, onDSLChange, onToast }) {
               Cloud Diagram AI
             </span>
           </div>
-          <button className="btn btn-ghost btn-sm" onClick={() => setShowSettings(s => !s)} title="API settings">
-            <Settings size={14} />
-          </button>
+
         </div>
 
         <div style={{ display:'flex', gap:2 }}>
@@ -146,41 +133,6 @@ export default function ControlPanel({ dsl, onDSLChange, onToast }) {
       <div style={{ flex:1, overflowY:'auto', padding:16,
         display:'flex', flexDirection:'column', gap:14 }}>
 
-        {/* API Key settings */}
-        {showSettings && (
-          <div style={{ background:'var(--bg-primary)', border:'1px solid var(--border)',
-            borderRadius:10, padding:14 }}>
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:10 }}>
-              <span style={{ fontSize:12, fontWeight:600, color:'var(--text-secondary)' }}>
-                Gemini API Key
-              </span>
-              <button className="btn btn-ghost btn-sm" onClick={() => setShowSettings(false)}>
-                <X size={12} />
-              </button>
-            </div>
-            <div style={{ position:'relative' }}>
-              <input type={showKey ? 'text' : 'password'} value={apiKey}
-                onChange={e => saveApiKey(e.target.value)} placeholder="AIza..."
-                style={{ paddingRight:40 }} />
-              <button onClick={() => setShowKey(s => !s)} style={{
-                position:'absolute', right:10, top:'50%', transform:'translateY(-50%)',
-                background:'none', border:'none', cursor:'pointer', color:'var(--text-muted)',
-              }}>
-                {showKey ? <EyeOff size={14} /> : <Eye size={14} />}
-              </button>
-            </div>
-            <div style={{ marginTop:8, fontSize:11, color:'var(--text-muted)',
-              display:'flex', alignItems:'flex-start', gap:5 }}>
-              <Info size={11} style={{ flexShrink:0, marginTop:1 }} />
-              <span>
-                Free key at{' '}
-                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer"
-                  style={{ color:'var(--accent)' }}>aistudio.google.com</a>.
-                Stored locally.
-              </span>
-            </div>
-          </div>
-        )}
 
         {/* Generate tab */}
         {activeTab === 'generate' && (
